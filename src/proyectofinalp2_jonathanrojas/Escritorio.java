@@ -31,6 +31,7 @@ public class Escritorio extends javax.swing.JFrame {
     File carpetaActual=null;
     DefaultTableModel modeloUsuario;
     ArrayList<Usuario>usuarios=Principal.usuarios;
+    DefaultTableModel modeloInfoUsuarios;
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(Escritorio.class.getName());
 
     /**
@@ -56,8 +57,14 @@ public class Escritorio extends javax.swing.JFrame {
         LocalDateTime fechahora=LocalDateTime.now();
         DateTimeFormatter formatofecha=DateTimeFormatter.ofPattern("dd/MM/yyyy");
         DateTimeFormatter formatohora=DateTimeFormatter.ofPattern("HH:mm:ss");
-        lblFecha.setText("fecha "+fechahora.format(formatofecha));
-        lblHora.setText("hora "+fechahora.format(formatohora));
+        lblFecha.setText(fechahora.format(formatofecha));
+        lblHora.setText(fechahora.format(formatohora));
+        this.usuarios=usuarios;
+        modeloInfoUsuarios=(DefaultTableModel)InfoUsuarios.getModel();
+        modeloInfoUsuarios.setRowCount(0);
+        for (Usuario u:usuarios) {
+            modeloInfoUsuarios.addRow(new Object[]{u.getNombreUsuario(),u.getTipoUsuario(),u.getContraseña()});
+        }
         
     }
 
@@ -527,8 +534,18 @@ public class Escritorio extends javax.swing.JFrame {
         jScrollPane4.setViewportView(InfoUsuarios);
 
         jButton16.setText("Editar nombre");
+        jButton16.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                jButton16MouseClicked(evt);
+            }
+        });
 
         EditarContra.setText("Editar Contraseña");
+        EditarContra.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                EditarContraMouseClicked(evt);
+            }
+        });
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
@@ -774,8 +791,12 @@ public class Escritorio extends javax.swing.JFrame {
             if(clave !=null&&!clave.isEmpty()){
                 String tipo=JOptionPane.showInputDialog(this,"Ingrese el tipo de usuario (Administrador o invitado) ");
                 if(tipo!=null&&(tipo.equals("Administrador")|| tipo.equals("Invitado"))){ 
-                    usuarios.add(new Usuario(nombre,clave,tipo));
-                    modeloUsuario.addRow(new Object[]{nombre,clave,tipo});
+                    usuarios.add(new Usuario(nombre, clave, tipo));
+                    modeloUsuario.addRow(new Object[]{nombre, clave, tipo});
+                    modeloInfoUsuarios.setRowCount(0);
+                    for (Usuario u : usuarios) {
+                        modeloInfoUsuarios.addRow(new Object[]{u.getNombreUsuario(), u.getTipoUsuario(), u.getContraseña()});
+                    }
                     JOptionPane.showMessageDialog(this, "Usuario registrado correctamente");
                 }else{
                     JOptionPane.showMessageDialog(this, "Tipo de usuario incorrecto");
@@ -824,6 +845,10 @@ public class Escritorio extends javax.swing.JFrame {
             if(confirmar==JOptionPane.YES_NO_OPTION){
                 usuarios.remove(fila);
                 modeloUsuario.removeRow(fila);
+                 modeloInfoUsuarios.setRowCount(0);
+                for (Usuario u : usuarios) {
+                    modeloInfoUsuarios.addRow(new Object[]{u.getNombreUsuario(), u.getTipoUsuario(), u.getContraseña()});
+                }
                 JOptionPane.showMessageDialog(this, "Usuario eliminado correctamente");
             }
         }else{
@@ -840,6 +865,7 @@ public class Escritorio extends javax.swing.JFrame {
             jPanel4.setBackground(color);
             jPanel5.setBackground(color);
             jPanel6.setBackground(color);
+            jPanel2.setBackground(color);
             panelinicio.repaint();
         }
     }//GEN-LAST:event_jButton12MouseClicked
@@ -849,6 +875,9 @@ public class Escritorio extends javax.swing.JFrame {
         Color color= JColorChooser.showDialog(this, "Selecione un color", Color.BLACK);
         jLabel2.setForeground(color);
         jLabel3.setForeground(color);
+        lblUsuarioSis.setForeground(color);
+        lblFecha.setForeground(color);
+        lblHora.setForeground(color);
         
     }//GEN-LAST:event_jButton14MouseClicked
 
@@ -859,8 +888,12 @@ public class Escritorio extends javax.swing.JFrame {
         jPanel4.setBackground(null);
         jPanel5.setBackground(null);
         jPanel6.setBackground(null);
+        jPanel2.setBackground(null);
         jLabel2.setForeground(Color.BLACK);
         jLabel3.setForeground(Color.BLACK);
+        lblUsuarioSis.setForeground(Color.BLACK);
+        lblFecha.setForeground(Color.BLACK);
+        lblHora.setForeground(Color.BLACK);
         JOptionPane.showMessageDialog(this, "Colores restaurados correctamente");
     }//GEN-LAST:event_jButton15MouseClicked
 
@@ -873,6 +906,56 @@ public class Escritorio extends javax.swing.JFrame {
             this.dispose();
         }
     }//GEN-LAST:event_jButton4MouseClicked
+
+    private void jButton16MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jButton16MouseClicked
+        // TODO add your handling code here:
+        int fila = InfoUsuarios.getSelectedRow();
+
+        if (fila != -1) {
+
+            String nombre = JOptionPane.showInputDialog(this, "Nuevo nombre de usuario:");
+
+            if (nombre != null && !nombre.isEmpty()) {
+
+                usuarios.get(fila).setNombreUsuario(nombre);
+
+                modeloInfoUsuarios.setValueAt(nombre, fila, 0);
+
+                modeloUsuario.setValueAt(nombre, fila, 0);
+
+                JOptionPane.showMessageDialog(this, "Nombre actualizado correctamente");
+
+            }
+
+        } else {
+            JOptionPane.showMessageDialog(this, "Seleccione un usuario");
+        }
+    }//GEN-LAST:event_jButton16MouseClicked
+
+    private void EditarContraMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_EditarContraMouseClicked
+        // TODO add your handling code here:
+        int fila = InfoUsuarios.getSelectedRow();
+
+        if (fila != -1) {
+
+            String clave = JOptionPane.showInputDialog(this, "Nueva contraseña:");
+
+            if (clave != null && !clave.isEmpty()) {
+
+                usuarios.get(fila).setContraseña(clave);
+
+                modeloInfoUsuarios.setValueAt(clave, fila, 2);
+
+                modeloUsuario.setValueAt(clave, fila, 1);
+
+                JOptionPane.showMessageDialog(this, "Contraseña actualizada correctamente");
+
+            }
+
+        } else {
+            JOptionPane.showMessageDialog(this, "Seleccione un usuario");
+        }
+    }//GEN-LAST:event_EditarContraMouseClicked
 
     /**
      * @param args the command line arguments

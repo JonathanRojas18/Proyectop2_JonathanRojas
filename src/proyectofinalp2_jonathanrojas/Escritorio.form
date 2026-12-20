@@ -722,11 +722,17 @@
                   <Properties>
                     <Property name="text" type="java.lang.String" value="Editar nombre"/>
                   </Properties>
+                  <Events>
+                    <EventHandler event="mouseClicked" listener="java.awt.event.MouseListener" parameters="java.awt.event.MouseEvent" handler="jButton16MouseClicked"/>
+                  </Events>
                 </Component>
                 <Component class="javax.swing.JButton" name="EditarContra">
                   <Properties>
                     <Property name="text" type="java.lang.String" value="Editar Contrase&#xf1;a"/>
                   </Properties>
+                  <Events>
+                    <EventHandler event="mouseClicked" listener="java.awt.event.MouseListener" parameters="java.awt.event.MouseEvent" handler="EditarContraMouseClicked"/>
+                  </Events>
                 </Component>
               </SubComponents>
             </Container>
